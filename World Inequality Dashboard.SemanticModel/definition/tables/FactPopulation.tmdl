@@ -1,0 +1,69 @@
+table FactPopulation
+	lineageTag: 79ecc66c-5ecd-4c42-a5e5-ff991b1fb124
+
+	column CountryID
+		dataType: int64
+		formatString: 0
+		lineageTag: 7d8cf287-721e-4ad9-a68a-561797c62308
+		summarizeBy: none
+		sourceColumn: CountryID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 05257bed-8f9a-4f78-9697-4bfc98aba21b
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column UrbanPopulation
+		dataType: int64
+		formatString: 0
+		lineageTag: 3bb1bfb5-1ebb-4bc9-a6dc-ebf2a316b9a8
+		summarizeBy: sum
+		sourceColumn: UrbanPopulation
+
+		annotation SummarizationSetBy = Automatic
+
+	column RuralPopulation
+		dataType: int64
+		formatString: 0
+		lineageTag: 1fb6f379-8b56-4010-9293-bc946c34ffd4
+		summarizeBy: sum
+		sourceColumn: RuralPopulation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactPopulation = m
+		mode: import
+		source = ```
+				// Final cleanup - keep only necessary columns
+				let
+				    Source = AddedCountryIDPopulation,
+				    
+				    // Select only key columns and measures
+				    SelectedColumns = Table.SelectColumns(Source, {"CountryID", "Date", "UrbanPopulation", "RuralPopulation"}),
+				    
+				    // Set proper data types
+				    ChangedType = Table.TransformColumnTypes(SelectedColumns, {
+				        {"CountryID", Int64.Type},
+				        {"Date", type date},
+				        {"UrbanPopulation", Int64.Type},
+				        {"RuralPopulation", Int64.Type}
+				    }),
+				    
+				    // Sort by CountryID and Date for better performance
+				    SortedRows = Table.Sort(ChangedType, {{"CountryID", Order.Ascending}, {"Date", Order.Ascending}})
+				in
+				    SortedRows
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

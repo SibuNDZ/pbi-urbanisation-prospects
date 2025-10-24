@@ -1,0 +1,242 @@
+table dimDate
+	lineageTag: 8f9f9d50-213b-4e6f-859e-53f54eec5d79
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 14295019-5a0b-49be-89e7-84d191f9020d
+		summarizeBy: count
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 459d5191-24ba-4ac9-8bfe-0245b6e94e55
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variation
+			isDefault
+			relationship: 0485e13a-76b3-4b26-826f-62aaf418795e
+			defaultHierarchy: LocalDateTable_23fb0323-cee6-4e23-9fed-b8dd4a8f1b91.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: f104bd47-ce64-450b-a9a1-c6cc474e84bc
+		summarizeBy: sum
+		sourceColumn: Year
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b50b2f0-22e7-4dfa-ab61-b1e5c615c93e
+		summarizeBy: sum
+		sourceColumn: Quarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		dataType: int64
+		formatString: 0
+		lineageTag: 9b1b1c43-1e96-456d-839c-9fba41f4f85a
+		summarizeBy: sum
+		sourceColumn: Month
+
+		annotation SummarizationSetBy = Automatic
+
+	column Day
+		dataType: int64
+		formatString: 0
+		lineageTag: 12330a07-40d5-4e80-96c0-b635504ae78d
+		summarizeBy: sum
+		sourceColumn: Day
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearQuarter
+		dataType: string
+		lineageTag: 7fae17d9-7182-4414-b5ad-06425d643e71
+		summarizeBy: none
+		sourceColumn: YearQuarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthName
+		dataType: string
+		lineageTag: 5c0fd9b7-67dc-48cf-9120-d8774549174f
+		summarizeBy: none
+		sourceColumn: MonthName
+
+		annotation SummarizationSetBy = Automatic
+
+	column MonthNameShort
+		dataType: string
+		lineageTag: 7afc7bff-e282-4216-aa2b-e0ab57b7e64f
+		summarizeBy: none
+		sourceColumn: MonthNameShort
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayName
+		dataType: string
+		lineageTag: d3e92ba9-bdc6-4b9f-84f9-fee94908e5f7
+		summarizeBy: none
+		sourceColumn: DayName
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayNameShort
+		dataType: string
+		lineageTag: 4de5919f-8895-429a-bdf9-1485696ee528
+		summarizeBy: none
+		sourceColumn: DayNameShort
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfWeek
+		dataType: int64
+		formatString: 0
+		lineageTag: e9dbe881-897b-4c00-866b-a3df16d604a7
+		summarizeBy: sum
+		sourceColumn: DayOfWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column DayOfYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 052182b6-17c6-419c-8ccd-2ef44d7c1b5c
+		summarizeBy: sum
+		sourceColumn: DayOfYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column WeekOfYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 4a2b0b9d-0c10-4836-978f-4c8925c32202
+		summarizeBy: sum
+		sourceColumn: WeekOfYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column YearWeek
+		dataType: string
+		lineageTag: 8d02412c-16bc-46d6-a7cc-02e7f57e2860
+		summarizeBy: none
+		sourceColumn: YearWeek
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalYear
+		dataType: int64
+		formatString: 0
+		lineageTag: 172e8340-56a6-4ea9-943f-d8fbfe82987c
+		summarizeBy: sum
+		sourceColumn: FiscalYear
+
+		annotation SummarizationSetBy = Automatic
+
+	column FiscalQuarter
+		dataType: int64
+		formatString: 0
+		lineageTag: 3c421fee-29e3-491a-b570-a3d5034e9971
+		summarizeBy: sum
+		sourceColumn: FiscalQuarter
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsWeekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 26ee0ea4-192f-4746-8a1f-b2b78b6fc3a0
+		summarizeBy: none
+		sourceColumn: IsWeekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsHoliday
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9b75a4d5-2b55-436f-99f8-fb92bfa7aad1
+		summarizeBy: none
+		sourceColumn: IsHoliday
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateLabel
+		dataType: string
+		lineageTag: 8d3dfd99-84af-44e8-a2d7-e99a99a98ae5
+		summarizeBy: none
+		sourceColumn: DateLabel
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateShort
+		dataType: string
+		lineageTag: 88aa9022-4a86-40f1-a1fb-82faf3398640
+		summarizeBy: none
+		sourceColumn: DateShort
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dimDate = m
+		mode: import
+		source = ```
+				// Final cleanup and ordering
+				let
+				    Source = AddedDateAttributes,
+				    
+				    // Reorder columns for better organization
+				    ReorderedColumns = Table.ReorderColumns(Source,{
+				        "DateKey", "Date", "Year", "Quarter", "Month", "Day", 
+				        "YearQuarter", "MonthName", "MonthNameShort", "DayName", "DayNameShort",
+				        "DayOfWeek", "DayOfYear", "WeekOfYear", "YearWeek",
+				        "FiscalYear", "FiscalQuarter", "IsWeekend", "IsHoliday",
+				        "DateLabel", "DateShort"
+				    }),
+				    
+				    // Set final data types
+				    ChangedType = Table.TransformColumnTypes(ReorderedColumns,{
+				        {"DateKey", Int64.Type},
+				        {"Date", type date},
+				        {"Year", Int64.Type},
+				        {"Quarter", Int64.Type},
+				        {"Month", Int64.Type},
+				        {"Day", Int64.Type},
+				        {"YearQuarter", type text},
+				        {"MonthName", type text},
+				        {"MonthNameShort", type text},
+				        {"DayName", type text},
+				        {"DayNameShort", type text},
+				        {"DayOfWeek", Int64.Type},
+				        {"DayOfYear", Int64.Type},
+				        {"WeekOfYear", Int64.Type},
+				        {"YearWeek", type text},
+				        {"FiscalYear", Int64.Type},
+				        {"FiscalQuarter", Int64.Type},
+				        {"IsWeekend", type logical},
+				        {"IsHoliday", type logical},
+				        {"DateLabel", type text},
+				        {"DateShort", type text}
+				    }),
+				    
+				    // Sort by date for clean presentation
+				    SortedRows = Table.Sort(ChangedType,{{"Date", Order.Ascending}})
+				in
+				    SortedRows
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

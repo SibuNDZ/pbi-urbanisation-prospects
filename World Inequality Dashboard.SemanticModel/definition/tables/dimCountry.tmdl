@@ -1,0 +1,90 @@
+table dimCountry
+	lineageTag: a456e04a-3d32-4a6a-9190-a89c88c89585
+
+	column CountryID
+		dataType: int64
+		formatString: 0
+		lineageTag: dd4a440a-269e-48e3-ba28-f74eab273158
+		summarizeBy: none
+		sourceColumn: CountryID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Entity
+		dataType: string
+		lineageTag: 21f9aed1-eac9-4357-9867-6e3f4e74f198
+		summarizeBy: none
+		sourceColumn: Entity
+
+		annotation SummarizationSetBy = Automatic
+
+	column Continent
+		dataType: string
+		lineageTag: 84bf069d-6b88-4ed1-bd9f-c91e98526a5b
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'WHO Region'
+		dataType: string
+		lineageTag: 0b196ed9-88cd-4e27-a5fc-6243782912e5
+		summarizeBy: none
+		sourceColumn: WHO Region
+
+		annotation SummarizationSetBy = Automatic
+
+	column IsCountry = ```
+			
+			NOT ISBLANK ( dimCountry[Continent] ) &&
+			dimCountry[Continent] <> "" &&
+			dimCountry[Entity] <> "World" &&
+			NOT CONTAINSSTRING ( dimCountry[Entity], "countries" ) &&
+			NOT CONTAINSSTRING ( dimCountry[Entity], "region" ) &&
+			NOT CONTAINSSTRING ( dimCountry[Entity], "income" ) &&
+			NOT CONTAINSSTRING ( dimCountry[Entity], " - " ) &&
+			LEFT ( dimCountry[Entity], 6 ) <> "Other "
+			
+			```
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: d58d5251-f8f7-4fbc-8e5e-d2a96092d000
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dimCountry = m
+		mode: import
+		source =
+				// Rename query to DimCountry and set data types
+				let
+				    Source = ReorderedColumnsWHORegions,
+				
+				    // Ensure proper data types
+				    ChangedType = Table.TransformColumnTypes(Source,{
+				        {"CountryID", Int64.Type},
+				        {"Entity", type text},
+				        {"Continent", type text},
+				        {"WHO Region", type text}
+				    }),
+				
+				    // Filter out region or aggregate entries (keep only countries)
+				    // These usually have null continent/WHO region or contain keywords like 'income', 'region', or 'countries'
+				    FilteredCountries = Table.SelectRows(
+				        ChangedType,
+				        each [Continent] <> null
+				            and [Continent] <> ""
+				            and not Text.Contains([Entity], "countries", Comparer.OrdinalIgnoreCase)
+				            and not Text.Contains([Entity], "region", Comparer.OrdinalIgnoreCase)
+				            and not Text.Contains([Entity], "income", Comparer.OrdinalIgnoreCase)
+				            and [Entity] <> "World"
+				    ),
+				
+				    // Sort by CountryID for clean presentation
+				    SortedRows = Table.Sort(FilteredCountries, {{"CountryID", Order.Ascending}})
+				in
+				    SortedRows
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

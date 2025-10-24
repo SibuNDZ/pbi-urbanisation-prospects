@@ -1,0 +1,81 @@
+table FactInequality
+	lineageTag: 7003371d-8ab5-4e9c-94f7-dce766815560
+
+	column CountryID
+		dataType: int64
+		formatString: 0
+		lineageTag: 519d8a20-8dfc-42a8-81cc-c0c52c51ad4b
+		summarizeBy: none
+		sourceColumn: CountryID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1f24dc91-07b5-446c-b80e-33fad08567d6
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column MetricID
+		dataType: int64
+		formatString: 0
+		lineageTag: 701b16f1-ec3c-4421-8761-56c847860614
+		summarizeBy: none
+		sourceColumn: MetricID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Value
+		dataType: double
+		lineageTag: ed3a9bc1-7863-42e5-b9f1-db486c776f67
+		summarizeBy: sum
+		sourceColumn: Value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactInequality = m
+		mode: import
+		source = ```
+				// Create FactInequality query
+				let
+				    Source = UnpivotedInequalityData,
+				    
+				    // Step 1: Create Date column from Year
+				    AddedDate = Table.AddColumn(Source, "Date", each #date([Year], 1, 1), type date),
+				    
+				    // Step 2: Merge with DimCountry to get CountryID
+				    MergedWithDimCountry = Table.NestedJoin(AddedDate, {"Entity"}, dimCountry, {"Entity"}, "dimCountry", JoinKind.LeftOuter),
+				    ExpandedCountry = Table.ExpandTableColumn(MergedWithDimCountry, "dimCountry", {"CountryID"}, {"CountryID"}),
+				    
+				    // Step 3: Merge with DimInequalityMetric to get MetricID
+				    MergedWithDimMetric = Table.NestedJoin(ExpandedCountry, {"Attribute"}, dimInequalityMetric, {"Attribute"}, "DimMetric", JoinKind.LeftOuter),
+				    ExpandedMetric = Table.ExpandTableColumn(MergedWithDimMetric, "DimMetric", {"MetricID"}, {"MetricID"}),
+				    
+				    // Step 4: Select final columns
+				    SelectedColumns = Table.SelectColumns(ExpandedMetric, {"CountryID", "Date", "MetricID", "Value"}),
+				    
+				    // Step 5: Set proper data types
+				    ChangedType = Table.TransformColumnTypes(SelectedColumns, {
+				        {"CountryID", Int64.Type},
+				        {"Date", type date},
+				        {"MetricID", Int64.Type},
+				        {"Value", type number}
+				    }),
+				    
+				    // Step 6: Sort for better performance
+				    SortedRows = Table.Sort(ChangedType, {{"CountryID", Order.Ascending}, {"Date", Order.Ascending}, {"MetricID", Order.Ascending}})
+				in
+				    SortedRows
+				```
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

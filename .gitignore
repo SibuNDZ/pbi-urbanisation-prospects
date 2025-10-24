@@ -1,0 +1,36 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Ignore OS files
+.DS_Store
+Thumbs.db
+
+# Ignore temporary Power BI files
+*.pbix.lock
+*.pbit.lock
+*.tmp
+
+# Ignore Power BI cache
+*.DataMashup
+*.DataModel# Power BI local environment
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# OS and temp files
+.DS_Store
+Thumbs.db
+
+# Power BI temporary lock files
+*.pbix.lock
+*.pbit.lock
+*.tmp
+
+# Optional: ignore local data files (remove if you want to share sample CSVs)
+Data/
+*.csv
+*.xlsx
+
+*.metadata.json
+
+# Optional: ignore local raw data (if sensitive)
+Data/

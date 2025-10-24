@@ -1,0 +1,103 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "name": "ba9a481322dc415a78c1",
+  "position": {
+    "x": 711.57024793388427,
+    "y": 460.495867768595,
+    "z": 14000,
+    "height": 424.62809917355372,
+    "width": 688.42975206611573,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "map",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dimCountry"
+                    }
+                  },
+                  "Property": "Entity"
+                }
+              },
+              "queryRef": "dimCountry.Entity",
+              "nativeQueryRef": "Entity",
+              "active": true
+            }
+          ]
+        },
+        "Size": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "#MetricTable"
+                    }
+                  },
+                  "Property": "Gini (Avg of Countries)"
+                }
+              },
+              "queryRef": "#MetricTable.Gini (Avg of Countries)",
+              "nativeQueryRef": "Gini (Avg of Countries)"
+            }
+          ]
+        },
+        "Tooltips": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "#MetricTable"
+                    }
+                  },
+                  "Property": "Top 10% Mean Income"
+                }
+              },
+              "queryRef": "#MetricTable.Top 10% Mean Income",
+              "nativeQueryRef": "Top 10% Mean Income"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "#MetricTable"
+                    }
+                  },
+                  "Property": "Top 1% Mean Income"
+                }
+              },
+              "queryRef": "#MetricTable.Top 1% Mean Income",
+              "nativeQueryRef": "Top 1% Mean Income"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "#MetricTable"
+                    }
+                  },
+                  "Property": "Urbanization Rate"
+                }
+              },
+              "queryRef": "#MetricTable.Urbanization Rate",
+              "nativeQueryRef": "Urbanization Rate"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

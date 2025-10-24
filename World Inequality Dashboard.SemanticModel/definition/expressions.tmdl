@@ -1,0 +1,291 @@
+expression 'Urban and rural population 1950-2050 - UN World Urbanization Prospects 2018' =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\sndzukuma\OneDrive - Ninety One\Desktop\DataEngineer\Urban and rural population 1950-2050 - UN World Urbanization Prospects 2018.csv"),[Delimiter=",", Columns=4, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Entity", type text}, {"Year", Int64.Type}, {"Urban population 1950-2050 (UN World Urbanization Prospects 2018)", Int64.Type}, {"Rural population 1950-2050 (UN World Urbanization Prospects 2018)", Int64.Type}})
+		in
+		    #"Changed Type"
+	lineageTag: b04b696f-6247-402b-a87f-1a43140ef676
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'World Inequality Database (WID) - Pretax income' =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\sndzukuma\OneDrive - Ninety One\Desktop\DataEngineer\World Inequality Database (WID) - Pretax income.csv"),[Delimiter=",", Columns=56, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Entity", type text}, {"Year", Int64.Type}, {"Gini coefficient", type number}, {"Palma ratio (S90/S40 ratio)", type number}, {"S90/S10 ratio", type number}, {"S80/S20 ratio", type number}, {"S90/S50 ratio", type number}, {"P90/P10 ratio", type number}, {"P90/P50 ratio", type number}, {"P50/P10 ratio", type number}, {"P0-P10 - share of the bottom 10%", type number}, {"P0-P40 - share of the bottom 40%", type number}, {"P0-P50 - share of the bottom 50%", type number}, {"P10-P20 - share of national income", type number}, {"P20-P30 - share of national income", type number}, {"P30-P40 - share of national income", type number}, {"P40-P50 - share of national income", type number}, {"P50-P60 - share of national income", type number}, {"P50-P90 - share of the middle 40%", type number}, {"P60-P70 - share of national income", type number}, {"P70-P80 - share of national income", type number}, {"P80-P90 - share of national income", type number}, {"P90-P100 - share of the top 10%", type number}, {"P99.999-P100 - share of the top 0.001%", type number}, {"P99.99-P100 - share of the top 0.01%", type number}, {"P99.9-P100 - share of the top 0.1%", type number}, {"P99-P100 - share of the top 1%", type number}, {"Mean income", type number}, {"P0-P10 - mean income of the bottom 10%", type number}, {"P10-P20 - mean income", type number}, {"P20-P30 - mean income", type number}, {"P30-P40 - mean income", type number}, {"P40-P50 - mean income", type number}, {"P50-P60 - mean income", type number}, {"P60-P70 - mean income", type number}, {"P70-P80 - mean income", type number}, {"P80-P90 - mean income", type number}, {"P90-P100 - mean income of the top 10%", type number}, {"P99.999-P100 - mean income of the top 0.001%", type number}, {"P99.99-P100 - mean income of the top 0.01%", type number}, {"P99.9-P100 - mean income of the top 0.1%", type number}, {"P99-P100 - mean income of the top 1%", type number}, {"P0 - income threshold of the bottom 10%", Int64.Type}, {"P10 - income threshold", type number}, {"P20 - income threshold", type number}, {"P30 - income threshold", type number}, {"P40 - income threshold", type number}, {"P50 - income threshold (median)", type number}, {"P60 - income threshold", type number}, {"P70 - income threshold", type number}, {"P80 - income threshold", type number}, {"P90 - income threshold of the top 10%", type number}, {"P99.999 - income threshold of the top 0.001%", type number}, {"P99.99 - income threshold of the top 0.01%", type number}, {"P99.9 - income threshold of the top 0.1%", type number}, {"P99 - income threshold of the top 1%", type number}})
+		in
+		    #"Changed Type"
+	lineageTag: 69068d33-61f6-4a6c-b8c7-3a6b042a9032
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DistinctEntities = ```
+		// Create new blank query
+		let
+		    // Extract distinct entities from Urban and rural population 1950-2050 - UN World Urbanization Prospects 2018
+		    EntitiesFromPopulation = Table.Distinct(Table.SelectColumns(#"Urban and rural population 1950-2050 - UN World Urbanization Prospects 2018", {"Entity"})),
+		    
+		    // Extract distinct entities from World Inequality Database (WID) - Pretax income  
+		    EntitiesFromInequality = Table.Distinct(Table.SelectColumns(#"World Inequality Database (WID) - Pretax income", {"Entity"})),
+		    
+		    // Combine and remove duplicates
+		    CombinedEntities = Table.Combine({EntitiesFromPopulation, EntitiesFromInequality}),
+		    DistinctEntities = Table.Distinct(CombinedEntities)
+		in
+		    DistinctEntities
+		```
+	lineageTag: 02a37552-130d-461d-891a-49be870c2e81
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'Countries Continents' =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\sndzukuma\OneDrive - Ninety One\Desktop\DataEngineer\Countries Continents.csv"),[Delimiter=",", Columns=3, Encoding=65001, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Entity", type text}, {"Year", Int64.Type}, {"Countries Continents", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 04fea28a-930f-496c-82dc-63627bea986d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DistinctEntitiesCountriesContinents = ```
+		// Merge with Countries Continents (remove Year column first)
+		let
+		    Source = DistinctEntities,
+		    
+		    // Remove Year column from Countries Continents if exists
+		    CountriesContinentsClean = Table.RemoveColumns(#"Countries Continents", {"Year"}),
+		    
+		    // Left outer join on Entity/Country
+		    MergedWithContinents = Table.NestedJoin(Source, {"Entity"}, CountriesContinentsClean, {"Entity"}, "CountriesContinents", JoinKind.LeftOuter),
+		    
+		    // Expand the continent column
+		    ExpandedContinents = Table.ExpandTableColumn(MergedWithContinents, "CountriesContinents", {"Countries Continents"}, {"Continent"})
+		in
+		    ExpandedContinents
+		```
+	lineageTag: 3d23825c-0c06-4da8-b640-ff1544d343e3
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression 'OWID country to WHO regions' =
+		let
+		    Source = Csv.Document(File.Contents("C:\Users\sndzukuma\OneDrive - Ninety One\Desktop\DataEngineer\OWID country to WHO regions.csv"),[Delimiter=",", Columns=3, Encoding=1252, QuoteStyle=QuoteStyle.None]),
+		    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+		    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"Entity", type text}, {"Year", Int64.Type}, {"WHO region", type text}})
+		in
+		    #"Changed Type"
+	lineageTag: 376c76a5-3c59-4eae-b225-ae56628ab8a3
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ExpandedWHORegions = ```
+		// Merge with OWID WHO Regions (remove Year column first)
+		let
+		    Source = DistinctEntitiesCountriesContinents,
+		    
+		    // Remove Year column from WHO Regions if exists
+		    WHORegionsClean = Table.RemoveColumns(#"OWID country to WHO regions", {"Year"}),
+		    
+		    // Left outer join on Entity/Country
+		    MergedWithWHORegions = Table.NestedJoin(Source, {"Entity"}, WHORegionsClean, {"Entity"}, "WHORegions", JoinKind.LeftOuter),
+		    
+		    // Expand the WHO Region column
+		    ExpandedWHORegions = Table.ExpandTableColumn(MergedWithWHORegions, "WHORegions", {"WHO region"}, {"WHO Region"})
+		in
+		    ExpandedWHORegions
+		```
+	lineageTag: 86b2a032-b0ce-4125-8e28-0f71bb45db3b
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression ReorderedColumnsWHORegions = ```
+		// Add CountryID as integer surrogate key
+		let
+		    Source = ExpandedWHORegions,
+		    
+		    // Add index column starting from 1
+		    AddedIndex = Table.AddIndexColumn(Source, "CountryID", 1, 1, Int64.Type),
+		    
+		    // Reorder columns with CountryID first
+		    ReorderedColumns = Table.SelectColumns(AddedIndex, {"CountryID", "Entity", "Continent", "WHO Region"})
+		in
+		    ReorderedColumns
+		```
+	lineageTag: 1b3faa0e-707b-4050-935a-76d39b421f1c
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression DateColumn = ```
+		// Create a new blank query called "DimDate"
+		let
+		    // Step 1: Find min and max years from population data
+		    MinYear = List.Min(#"Urban and rural population 1950-2050 - UN World Urbanization Prospects 2018"[Year]),
+		    MaxYear = List.Max(#"Urban and rural population 1950-2050 - UN World Urbanization Prospects 2018"[Year]),
+		    
+		    // Convert to dates (January 1st of min year to December 31st of max year)
+		    StartDate = #date(MinYear, 1, 1),
+		    EndDate = #date(MaxYear, 12, 31),
+		    
+		    // Calculate total number of days
+		    DayCount = Duration.Days(EndDate - StartDate) + 1,
+		    
+		    // Generate list of all dates
+		    DateList = List.Dates(StartDate, DayCount, #duration(1, 0, 0, 0)),
+		    
+		    // Convert to table
+		    DateTable = Table.FromList(DateList, Splitter.SplitByNothing(), {"Date"}, null, ExtraValues.Error),
+		    
+		    // Set proper data type for Date column
+		    ChangedType = Table.TransformColumnTypes(DateTable,{{"Date", type date}})
+		in
+		    ChangedType
+		```
+	lineageTag: 56e96532-7e2e-4547-bfdc-2ab2979d6280
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression AddedDateAttributes = ```
+		// Add comprehensive date attributes
+		let
+		    Source = DateColumn,  // Reference the previous step
+		    
+		    // Basic date components
+		    AddedYear = Table.AddColumn(Source, "Year", each Date.Year([Date]), Int64.Type),
+		    AddedMonth = Table.AddColumn(AddedYear, "Month", each Date.Month([Date]), Int64.Type),
+		    AddedDay = Table.AddColumn(AddedMonth, "Day", each Date.Day([Date]), Int64.Type),
+		    AddedDayOfWeek = Table.AddColumn(AddedDay, "DayOfWeek", each Date.DayOfWeek([Date]), Int64.Type),
+		    AddedDayOfYear = Table.AddColumn(AddedDayOfWeek, "DayOfYear", each Date.DayOfYear([Date]), Int64.Type),
+		    
+		    // Quarter calculations
+		    AddedQuarter = Table.AddColumn(AddedDayOfYear, "Quarter", each Date.QuarterOfYear([Date]), Int64.Type),
+		    AddedYearQuarter = Table.AddColumn(AddedQuarter, "YearQuarter", each Text.From([Year]) & " Q" & Text.From([Quarter]), type text),
+		    
+		    // Month names
+		    AddedMonthName = Table.AddColumn(AddedYearQuarter, "MonthName", each Date.MonthName([Date]), type text),
+		    AddedMonthNameShort = Table.AddColumn(AddedMonthName, "MonthNameShort", each Text.Start(Date.MonthName([Date]), 3), type text),
+		    
+		    // Day names
+		    AddedDayName = Table.AddColumn(AddedMonthNameShort, "DayName", each Date.DayOfWeekName([Date]), type text),
+		    AddedDayNameShort = Table.AddColumn(AddedDayName, "DayNameShort", each Text.Start(Date.DayOfWeekName([Date]), 3), type text),
+		    
+		    // Week calculations
+		    AddedWeekOfYear = Table.AddColumn(AddedDayNameShort, "WeekOfYear", each Date.WeekOfYear([Date]), Int64.Type),
+		    AddedYearWeek = Table.AddColumn(AddedWeekOfYear, "YearWeek", each Text.From([Year]) & " W" & Text.PadStart(Text.From([WeekOfYear]), 2, "0"), type text),
+		    
+		    // Fiscal year (assuming July-June fiscal year)
+		    AddedFiscalYear = Table.AddColumn(AddedYearWeek, "FiscalYear", each if [Month] >= 7 then [Year] + 1 else [Year], Int64.Type),
+		    AddedFiscalQuarter = Table.AddColumn(AddedFiscalYear, "FiscalQuarter", each 
+		        if [Month] >= 7 and [Month] <= 9 then 1
+		        else if [Month] >= 10 and [Month] <= 12 then 2
+		        else if [Month] >= 1 and [Month] <= 3 then 3
+		        else 4, Int64.Type),
+		    
+		    // Business intelligence columns
+		    AddedIsWeekend = Table.AddColumn(AddedFiscalQuarter, "IsWeekend", each Date.DayOfWeek([Date]) = 0 or Date.DayOfWeek([Date]) = 6, type logical),
+		    AddedIsHoliday = Table.AddColumn(AddedIsWeekend, "IsHoliday", each false, type logical), // Placeholder - can be expanded later
+		    
+		    // Formatted dates
+		    AddedDateKey = Table.AddColumn(AddedIsHoliday, "DateKey", each Date.ToText([Date], "yyyyMMdd"), Int64.Type),
+		    AddedDateLabel = Table.AddColumn(AddedDateKey, "DateLabel", each Date.ToText([Date], "MMMM d, yyyy"), type text),
+		    AddedDateShort = Table.AddColumn(AddedDateLabel, "DateShort", each Date.ToText([Date], "MM/dd/yyyy"), type text)
+		in
+		    AddedDateShort
+		```
+	lineageTag: c3979eba-c876-406c-84b8-63c96f127792
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression RenamePopulationColumns = ```
+		// Start with the Urban and rural population query
+		let
+		    Source = #"Urban and rural population 1950-2050 - UN World Urbanization Prospects 2018",
+		    
+		    // Rename the long column names to cleaner versions
+		    RenamedColumns = Table.RenameColumns(Source, {
+		        {"Urban population 1950-2050 (UN World Urbanization Prospects 2018)", "UrbanPopulation"},
+		        {"Rural population 1950-2050 (UN World Urbanization Prospects 2018)", "RuralPopulation"}
+		    })
+		in
+		    RenamedColumns
+		```
+	lineageTag: b0f5f42b-52b9-41ca-b7ed-73ef549e525d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression AddedPopulationDateKey = ```
+		// Add proper Date column for relationship to DimDate
+		let
+		    Source = RenamePopulationColumns,
+		    
+		    // Create Date column (set to January 1st of each year)
+		    AddedDate = Table.AddColumn(Source, "Date", each #date([Year], 1, 1), type date),
+		    
+		    // Create DateKey for potential alternative relationship
+		    AddedDateKey = Table.AddColumn(AddedDate, "DateKey", each [Year] * 10000 + 101, Int64.Type)
+		in
+		    AddedDateKey
+		```
+	lineageTag: 59995fa3-e317-404d-815a-55367b7e66da
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression AddedCountryIDPopulation = ```
+		// Merge with DimCountry to get the surrogate key
+		let
+		    Source = AddedPopulationDateKey,
+		    
+		    // Left join with DimCountry on Entity/Country name
+		    MergedWithDimCountry = Table.NestedJoin(Source, {"Entity"}, dimCountry, {"Entity"}, "dimCountry", JoinKind.LeftOuter),
+		    
+		    // Expand only the CountryID column we need
+		    ExpandedCountry = Table.ExpandTableColumn(MergedWithDimCountry, "dimCountry", {"CountryID"}, {"CountryID"})
+		in
+		    ExpandedCountry
+		```
+	lineageTag: 49b12b04-de94-4bf3-a885-fdef9d6ef9d5
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
+expression UnpivotedInequalityData =
+		// UnpivotedInequalityData
+		let
+		    Source = #"World Inequality Database (WID) - Pretax income",
+		    // Select Entity and Year and unpivot all other columns
+		    UnpivotedColumns = Table.UnpivotOtherColumns(Source, {"Entity", "Year"}, "Attribute", "Value")
+		in
+		    UnpivotedColumns
+	lineageTag: f1a23226-5b1c-434b-9d40-99870fb34336
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

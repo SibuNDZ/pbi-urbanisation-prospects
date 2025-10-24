@@ -1,0 +1,100 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 516.18269278110984,
+            "y": 526.21728500517736
+          },
+          "nodeIndex": "dimCountry",
+          "nodeLineageTag": "a456e04a-3d32-4a6a-9190-a89c88c89585",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 506.5580401778177,
+            "y": 0
+          },
+          "nodeIndex": "dimDate",
+          "nodeLineageTag": "8f9f9d50-213b-4e6f-859e-53f54eec5d79",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 902.5580401778177,
+            "y": -50
+          },
+          "nodeIndex": "dimInequalityMetric",
+          "nodeLineageTag": "1e874b0b-274f-4a41-b372-c5178a87fe84",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 961.38448636284306,
+            "y": 337.334036244025
+          },
+          "nodeIndex": "FactInequality",
+          "nodeLineageTag": "7003371d-8ab5-4e9c-94f7-dce766815560",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 101,
+            "y": 153.41174279844722
+          },
+          "nodeIndex": "FactPopulation",
+          "nodeLineageTag": "79ecc66c-5ecd-4c42-a5e5-ff991b1fb124",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 1287.3844863628431,
+            "y": 276.10864250258868
+          },
+          "nodeIndex": "#MetricTable",
+          "nodeLineageTag": "13cb6b34-9fe6-4e32-b9ec-2c63a1640e8d",
+          "size": {
+            "height": 331.25,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 80,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

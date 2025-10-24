@@ -1,0 +1,25 @@
+relationship 0485e13a-76b3-4b26-826f-62aaf418795e
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dimDate.Date
+	toColumn: LocalDateTable_23fb0323-cee6-4e23-9fed-b8dd4a8f1b91.Date
+
+relationship AutoDetected_08945024-7f4d-4e92-9f7b-5af2bbde5240
+	fromColumn: FactPopulation.CountryID
+	toColumn: dimCountry.CountryID
+
+relationship AutoDetected_feb55107-d928-4c3a-a5f3-21c6af82d024
+	fromColumn: FactInequality.CountryID
+	toColumn: dimCountry.CountryID
+
+relationship AutoDetected_46a836c2-8977-4378-887f-05606f272dce
+	fromColumn: FactInequality.MetricID
+	toColumn: dimInequalityMetric.MetricID
+
+relationship 858a527c-911c-9eff-e042-79c26d599ad7
+	fromColumn: FactInequality.Date
+	toColumn: dimDate.Date
+
+relationship ff35c309-4291-e408-639d-281bea1441ac
+	fromColumn: FactPopulation.Date
+	toColumn: dimDate.Date
+

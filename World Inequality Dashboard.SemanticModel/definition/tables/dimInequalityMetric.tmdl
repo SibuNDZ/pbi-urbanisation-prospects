@@ -1,0 +1,39 @@
+table dimInequalityMetric
+	lineageTag: 1e874b0b-274f-4a41-b372-c5178a87fe84
+
+	column MetricID
+		dataType: int64
+		formatString: 0
+		lineageTag: 4f3837fd-299a-4290-8892-47839ed9b305
+		summarizeBy: none
+		sourceColumn: MetricID
+
+		annotation SummarizationSetBy = Automatic
+
+	column Attribute
+		dataType: string
+		lineageTag: 53009e5b-c2c8-49e9-8db4-2fbcbb15ee31
+		summarizeBy: none
+		sourceColumn: Attribute
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dimInequalityMetric = m
+		mode: import
+		source =
+				// DimInequalityMetric
+				let
+				    Source = UnpivotedInequalityData,
+				    // Get distinct attributes
+				    DistinctAttributes = Table.Distinct(Table.SelectColumns(Source, {"Attribute"})),
+				    // Add index column starting from 1
+				    AddedIndex = Table.AddIndexColumn(DistinctAttributes, "MetricID", 1, 1, Int64.Type),
+				    // Reorder columns
+				    ReorderedColumns = Table.ReorderColumns(AddedIndex,{"MetricID", "Attribute"})
+				in
+				    ReorderedColumns
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

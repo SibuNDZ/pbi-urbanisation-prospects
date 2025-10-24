@@ -1,0 +1,259 @@
+table #MetricTable
+	lineageTag: 13cb6b34-9fe6-4e32-b9ec-2c63a1640e8d
+
+	measure 'Total Population' = SUM(FactPopulation[UrbanPopulation]) + SUM(FactPopulation[RuralPopulation])
+		formatString: 0
+		lineageTag: 9c7e06d9-e9e8-48be-baa6-c4c7acac6119
+
+	measure 'Urbanization Rate' = DIVIDE(SUM(FactPopulation[UrbanPopulation]), [Total Population])
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 40d8c796-49c4-4d68-9169-c6e4a78f837d
+
+	measure 'Population YOY Growth %' = ```
+			
+			DIVIDE
+			(
+			    [Total Population] - CALCULATE([Total Population], SAMEPERIODLASTYEAR(DimDate[Date])), CALCULATE([Total Population], SAMEPERIODLASTYEAR(DimDate[Date])) 
+			)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 695e570a-5a12-4787-9a59-9855096845c0
+
+	measure 'Selected Metric Value' = ```
+			
+			SUM(FactInequality[Value])
+			
+			```
+		lineageTag: 5edebb6c-212f-404a-bb1a-0faf63ce2cfa
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Mean Income' = ```
+			
+			// mean of country means
+			AVERAGEX
+			(
+			    VALUES(dimCountry[CountryID]),           -- entities in the current context
+			    CALCULATE( [Selected Metric Value], KEEPFILTERS(DimInequalityMetric[Attribute] = "Mean income"))
+			)
+			
+			```
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 1c437415-8094-4366-9fcb-089c26e16830
+
+	measure 'Total Addressable Market (TAM)' =
+			[Total Population] * [Mean Income]
+			// Proxy for TAM
+			// (A simple but powerful creative metric. A country with 1B people and $1k mean income
+			// has the same TAM as a country with 1M people and $1B mean income. This is a key
+			// insight!)
+		lineageTag: 898f6a91-0472-4db1-a666-918884aad06b
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Urban Market Value' =
+			[Total Population] * [Urbanization Rate] * [Mean Income]
+			// Assess valuable urban market
+		lineageTag: 73737d0e-7d3e-4f4c-a834-a960354f9403
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Population Latest' = ```
+			
+			VAR LatestYear =
+			CALCULATE
+			(
+			     MAX(dimDate[Year]),
+			     ALL(dimDate)
+			)
+			RETURN
+			CALCULATE
+			 (
+			    SUM(FactPopulation[UrbanPopulation]) + SUM(FactPopulation[RuralPopulation]),
+			    dimDate[Year] = LatestYear
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 093fe143-1d4a-426e-9617-547126a8c3a5
+
+	measure 'Total Population 2024' = ```
+			
+			CALCULATE (
+			    SUM ( FactPopulation[UrbanPopulation] ) + SUM ( FactPopulation[RuralPopulation] ),
+			    dimDate[Year] = 2024,
+			    KEEPFILTERS (
+			        FILTER (
+			            ALL ( dimCountry ),
+			            NOT ISBLANK ( dimCountry[Continent] ) &&
+			            dimCountry[Continent] <> "" &&
+			            dimCountry[Entity] <> "World" &&
+			            NOT CONTAINSSTRING ( dimCountry[Entity], "countries" ) &&
+			            NOT CONTAINSSTRING ( dimCountry[Entity], "region" ) &&
+			            NOT CONTAINSSTRING ( dimCountry[Entity], "income" ) &&
+			            // exclude variants like "China - urban/rural"
+			            NOT CONTAINSSTRING ( dimCountry[Entity], " - " ) &&
+			            // exclude "Other ..." aggregates (no STARTSWITH -> use LEFT)
+			            LEFT ( dimCountry[Entity], 6 ) <> "Other "
+			            // Alternative:
+			            // SEARCH("Other ", dimCountry[Entity], 1, -1) <> 1
+			        )
+			    )
+			)
+			
+			```
+		formatString: 0
+		lineageTag: a9555eb2-163b-489e-a063-af649e8fb61d
+
+	measure 'Weighted Mean Income' = ```
+			
+			// DIVIDE (
+			//     SUMX (
+			//         VALUES ( dimCountry[CountryID] ),
+			//         CALCULATE (
+			//             [Selected Metric Value],
+			//             KEEPFILTERS ( DimInequalityMetric[Attribute] = "Mean income" )
+			//         ) *
+			//         ([Total Population 2024])  
+			//     ),
+			//     [Total Population 2024]
+			// )
+			
+			VAR T =
+			    ADDCOLUMNS (
+			        VALUES ( dimCountry[CountryID] ),
+			        "MI",
+			            CALCULATE ( [Selected Metric Value],
+			                KEEPFILTERS ( DimInequalityMetric[Attribute] = "Mean income" ),
+			                KEEPFILTERS ( dimCountry[IsCountry] = TRUE )
+			            ),
+			        "Pop", [Total Population]
+			    )
+			VAR Numerator   = SUMX ( FILTER ( T, NOT ISBLANK ( [MI] ) ), [MI] * [Pop] )
+			VAR Denominator = SUMX ( FILTER ( T, NOT ISBLANK ( [MI] ) ), [Pop] )
+			RETURN DIVIDE ( Numerator, Denominator )
+			
+			
+			```
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 138c1d6d-f8a5-46d2-9efe-2224f09ed7cd
+
+	measure 'Gini (Avg of Countries)' = ```
+			
+			VAR r = 
+			AVERAGEX (
+			    VALUES ( dimCountry[CountryID] ),
+			    CALCULATE (
+			        [Selected Metric Value],
+			        KEEPFILTERS ( DimInequalityMetric[Attribute] = "Gini coefficient" ),
+			        KEEPFILTERS ( dimCountry[IsCountry] = TRUE )
+			    )
+			)
+			
+			RETURN DIVIDE(r, 100)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 3186b508-cb6c-4b55-918e-df580fefe310
+
+	measure 'Gini (P-W)' = ```
+			
+			VAR T =
+			    ADDCOLUMNS (
+			        VALUES ( dimCountry[CountryID] ),
+			        "G",  CALCULATE (
+			                [Selected Metric Value],
+			                KEEPFILTERS ( DimInequalityMetric[Attribute] = "Gini coefficient" ),
+			                KEEPFILTERS ( dimCountry[IsCountry] = TRUE )
+			              ),
+			        "Pop", [Total Population]
+			    )
+			VAR Num = SUMX ( FILTER ( T, NOT ISBLANK ( [G] ) ), [G] * [Pop] )
+			VAR Den = SUMX ( FILTER ( T, NOT ISBLANK ( [G] ) ), [Pop] )
+			VAR res = DIVIDE ( Num, Den )
+			RETURN DIVIDE(res, 100)
+			
+			```
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 1ed5796a-5fc3-41df-b739-3fb4fa8e88b6
+
+	measure 'Top 10% Mean Income' =
+			
+			//  Avg of Countries
+			AVERAGEX(
+			    VALUES(dimCountry[CountryID]),
+			    CALCULATE(
+			        [Selected Metric Value],
+			        KEEPFILTERS(DimInequalityMetric[Attribute] = "P90-P100 - mean income of the top 10%"),
+			        KEEPFILTERS(dimCountry[IsCountry] = TRUE)
+			    )
+			)
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 94d111fd-cef4-44f1-8c78-14b645284165
+
+	measure 'Top 1% Mean Income' = ```
+			
+			//  Avg of Countries
+			AVERAGEX(
+			    VALUES(dimCountry[CountryID]),
+			    CALCULATE(
+			        [Selected Metric Value],
+			        KEEPFILTERS(DimInequalityMetric[Attribute] = "P99-P100 - mean income of the top 1%"),
+			        KEEPFILTERS(dimCountry[IsCountry] = TRUE)
+			    )
+			)
+			
+			```
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: c34878d1-2f50-44a2-9ee0-060da539ec5d
+
+	measure 'Top 10% Mean Income (P-W)' = ```
+			
+			DIVIDE(
+			    SUMX(
+			        VALUES(dimCountry[CountryID]),
+			        CALCULATE(
+			            [Selected Metric Value],
+			            KEEPFILTERS(DimInequalityMetric[Attribute] = "P90-P100 - mean income of the top 10%"),
+			            KEEPFILTERS(dimCountry[IsCountry] = TRUE)
+			        ) * [Total Population]
+			    ),
+			    [Total Population 2024]
+			)
+			
+			```
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 917a210e-fa43-47ce-9ff6-b3692216c4d0
+
+	measure 'Top 1% Mean Income (P-W)' =
+			
+			DIVIDE(
+			    SUMX(
+			        VALUES(dimCountry[CountryID]),
+			        CALCULATE(
+			            [Selected Metric Value],
+			            KEEPFILTERS(DimInequalityMetric[Attribute] = "P99-P100 - mean income of the top 1%"),
+			            KEEPFILTERS(dimCountry[IsCountry] = TRUE)
+			        ) * [Total Population]
+			    ),
+			    [Total Population 2024]
+			)
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: a9056770-69b2-4e8f-a2ad-70f54be85c8d
+
+	column Value
+		formatString: 0
+		lineageTag: 829f88cb-c312-462d-8540-ef0771464e39
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Value]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition #MetricTable = calculated
+		mode: import
+		source = GENERATESERIES(1,1,1)
+
+	annotation PBI_Id = 47f8da2a7cb243ce9384657d75e187f8
+
